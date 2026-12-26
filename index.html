@@ -2221,7 +2221,8 @@ const PH=[{id:"review",n:"Ôn tập",m:10},{id:"learn",n:"Học mới",m:12},{id
    Tiến độ nằm trong localStorage của trình duyệt, khóa "hztr". Trường mới luôn là tùy chọn, để tiến độ cũ vẫn dùng được:
    lesson: bài đang mở · road: bài đang học dở trong lộ trình · srs: {mã câu:{box,due,f}} (f = số lần quên)
    seen: {bài: số câu đã xem} · done: {bài: ngày học xong} · star: {mã câu: thời điểm lưu} · pos: chỗ đang học dở
-   log: {ngày: số giây học} · days: {ngày: 1} (ngày được tính vào chuỗi) · streak, best, lastDone: chuỗi ngày · cfg: cài đặt */
+   log: {ngày: số giây học} · days: {ngày: 1} (ngày được tính vào chuỗi) · streak, best, lastDone: chuỗi ngày · cfg: cài đặt
+   n: số lần đã lưu, để biết bản nào mới hơn khi mở nhiều tab */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -2232,7 +2233,7 @@ const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5); // số ng�
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const DEF={theme:"",zoom:1,focus:false,cover:false,voice:"",mixv:false,rate:0.9,slow:0.55,pitch:1,vol:1,auto:true,pack:true,showPy:true,pyTop:false,color:true,gram:true,font:"Be Vietnam Pro",hfont:"",
  name:"",goal:60,perLesson:10,perDay:60,rev:"vi",hfRep:2,hfGap:1.5,hfVi:false};
-const KEY="hztr";
+const KEY="hztr",KEY2="hztr-2"; // KEY2: bản thứ hai, phòng khi KEY hỏng hoặc bị một tab còn chạy bản app cũ ghi đè
 let S;
 function readState(raw){let s=null;try{s=JSON.parse(raw)}catch(e){}
  const old=!!s&&typeof s==="object"&&!Array.isArray(s)&&s.v!==2&&!Object(s.cfg).name;
@@ -2241,7 +2242,7 @@ function readState(raw){let s=null;try{s=JSON.parse(raw)}catch(e){}
  s.cfg=Object.assign({},DEF,s.cfg);
  // Tệp khôi phục bị sửa tay hoặc hỏng: giá trị sai kiểu thì đổi về đúng kiểu, không được thì lấy mặc định
  for(const k in DEF){const d=DEF[k],v=s.cfg[k],t=typeof d;if(typeof v!==t)s.cfg[k]=v===null||t==="string"||t==="number"&&(v===""||!isFinite(+v))?d:t==="number"?+v:!!v}
- for(const k of ["streak","best"])s[k]=+s[k]||0;if(typeof s.bk!=="string")delete s.bk;
+ for(const k of ["streak","best","n"])s[k]=+s[k]||0;if(typeof s.bk!=="string")delete s.bk;
  if(!ORDER.includes(s.lesson))s.lesson=ORDER[0]; // bài không còn trong lộ trình thì về bài đầu
  if(!ROAD.includes(s.road))s.road=isNP(s.lesson)?ROAD[0]:s.lesson;
  if(old)s.cfg.name="Felix"; // bản cũ chào cố định tên này: máy đã dùng thì giữ, người mới thì chào không tên
@@ -2252,9 +2253,15 @@ function upgrade(s){const ids={};for(const id in s.srs){const [a,b]=id.split("-"
  for(const a in ids){let n=0;while(ids[a].has(n))n++;if(!n)continue;s.seen[a]=Math.max(s.seen[a]||0,n);
   if(n>=LESSONS[a].p.length||(!isNP(+a)&&ORDER.includes(+a)&&pos(+a)<at))s.done[a]=s.done[a]||s.lastDone||today()}
  s.v=2;return s}
-function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}S=readState(raw)}
+function load(){let a=null,b=null;try{a=localStorage.getItem(KEY);b=localStorage.getItem(KEY2)}catch(e){}
+ S=readState(a);if(b){const t=readState(b);if(t.n>S.n)S=merge(t,S)}}
 let saveBad=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveBad=false}catch(e){if(!saveBad){saveBad=true;toast("⚠ Trình duyệt không cho lưu tiến độ (chế độ ẩn danh hoặc hết chỗ).")}}};
+const save=()=>{S.n++;const t=JSON.stringify(S);
+ try{localStorage.setItem(KEY,t);saveBad=false}catch(e){if(!saveBad){saveBad=true;toast("⚠ Trình duyệt không cho lưu tiến độ (chế độ ẩn danh hoặc hết chỗ).")}}
+ try{localStorage.setItem(KEY2,t)}catch(e){}};
+// Nhận tiến độ mà tab khác vừa lưu, giữ nguyên bài đang mở ở tab này. Bản có n lớn hơn là mới hơn thì lấy theo. Không lớn hơn thì gộp:
+// thường là tab còn chạy bản app cũ ghi, nó không biết các mục mới. Ở đây không lưu lại ngay, kẻo hai tab cứ lưu qua lại mãi.
+function sync(raw){if(!raw)return;const t=readState(raw),here={lesson:S.lesson,road:S.road,pos:S.pos};S=Object.assign(t.n>S.n?t:merge(S,t),here)}
 load();
 const valid=id=>{const m=/^(\d+)-(\d+)$/.exec(id),l=m&&LESSONS[m[1]];return !!(l&&l.p[m[2]])};
 const P=id=>{const[a,b]=id.split("-");return LESSONS[a].p[b]};
@@ -2790,7 +2797,7 @@ let RES=null;const sum=s=>`${ORDER.filter(i=>s.done[i]).length} bài xong, ${Obj
 function restore(inp){const f=inp.files[0],o=$("#resBox");if(!f)return;inp.value="";f.text().then(t=>{const d=JSON.parse(t),st=d&&d.state?d.state:d;if(!st||typeof st.srs!=="object"||!("lesson" in st))throw 0;RES=readState(JSON.stringify(st));
   o.innerHTML=`<div class="note">Tệp này: <b>${sum(RES)}</b>.<br>Máy này đang có: <b>${sum(S)}</b>.<div class="row left"><button class="pri" onclick="applyRestore(true)">Gộp cả hai</button><button onclick="applyRestore(false)">Thay bằng tệp</button><button onclick="$('#resBox').innerHTML=''">Hủy</button></div></div>`})
  .catch(()=>{o.innerHTML='<p class="note">Không đọc được tệp này. Hãy chọn tệp <b>hoc-tieng-trung-….json</b> đã tải từ app.</p>'})}
-function applyRestore(both){const cfg=S.cfg;S=both?merge(S,RES):RES;if(both)S.cfg=cfg;S.pos=null;save();RES=null;begin();applyFont();applyUI();closeOv();render();toast("Đã khôi phục tiến độ")}
+function applyRestore(both){const {cfg,n}=S;S=both?merge(S,RES):RES;if(both)S.cfg=cfg;S.n=Math.max(n,S.n);S.pos=null;save();RES=null;begin();applyFont();applyUI();closeOv();render();toast("Đã khôi phục tiến độ")}
 // Gộp tiến độ hai máy: mỗi mục lấy bên học được nhiều hơn
 function merge(a,b){const r=JSON.parse(JSON.stringify(a)),up=(o,p,f)=>{for(const k in p)o[k]=k in o?f(o[k],p[k]):p[k]};
  up(r.srs,b.srs,(x,y)=>Object.assign({},(y.box-x.box||(y.due>x.due?1:-1))>0?y:x,x.f||y.f?{f:Math.max(x.f||0,y.f||0)}:{}));up(r.seen,b.seen,Math.max);up(r.log,b.log,Math.max);up(r.star,b.star,Math.min);up(r.days,b.days,()=>1);up(r.done,b.done,(x,y)=>x<y?x:y);
@@ -2798,7 +2805,7 @@ function merge(a,b){const r=JSON.parse(JSON.stringify(a)),up=(o,p,f)=>{for(const
  r.lastDone=end;r.streak=Math.max(n,a.lastDone===end?a.streak:0,b.lastDone===end?b.streak:0);r.best=Math.max(r.streak,a.best||0,b.best||0);
  if(pos(b.road)>pos(a.road)){r.road=b.road;if(!isNP(a.lesson))r.lesson=b.road}return r}
 function wipe(b){if(!b.dataset.s){b.dataset.s=1;b.textContent="Bấm lần nữa để xóa hết tiến độ";return}
- const cfg=S.cfg;S=readState(null);S.cfg=cfg;S.pos=null;save();begin();closeOv();render();toast("Đã xóa tiến độ")}
+ const {cfg,n}=S;S=readState(null);S.cfg=cfg;S.n=n;S.pos=null;save();begin();closeOv();render();toast("Đã xóa tiến độ")}
 
 /* ---------- CÀI ĐẶT ---------- */
 function cfgSet(k,v){S.cfg[k]=v;save();dirty=true}
@@ -2980,10 +2987,9 @@ function begin(){const l=S.lesson,n=S.seen[l]||0,p=S.pos;finished=null;ctx={};ph
  if(q.d!==today()){q.d=today();q.ok=q.ok.filter(x=>x);if(due){q.to=at;at=0}}
  ph=at||due?at:1;q.ph=ph}
 let hidAt=0;
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else{lastAct=Date.now();if(S.pos.d!==today()&&Date.now()-hidAt>18e5){begin();render()}}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();save()}else{lastAct=Date.now();try{sync(localStorage.getItem(KEY))}catch(e){}if(S.pos.d!==today()&&Date.now()-hidAt>18e5){begin();render()}}});
 addEventListener("pagehide",save);
-// Mở app ở hai tab: tab này nhận tiến độ tab kia vừa lưu, nhưng giữ nguyên bài đang học ở đây
-addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;const n=readState(e.newValue);n.lesson=S.lesson;n.road=S.road;n.pos=S.pos;S=n});
+addEventListener("storage",e=>{if(e.key===KEY)sync(e.newValue)}); // mở app ở hai tab
 try{history.scrollRestoration="manual"}catch(e){}
 applyFont();applyUI();begin();render();voiceTip();
 {const go=new URLSearchParams(location.search).get("go");if(PAGE[go])page(go);else if(go==="review")goPhase(0)}
