@@ -2574,10 +2574,12 @@ const plainPy=p=>p.py.toLowerCase().replace(/[^a-zà-ǜ]/g,"");
 const differs=(x,p)=>{const have=new Set(segs(p).map(s=>s[0])),vi=p.vi.toLowerCase();return segs(x).some(([w])=>!have.has(w)&&!FUNC.has(w)&&senses(w).length&&!senses(w).some(s=>vi.includes(s)))};
 const bare=p=>!segs(p).some(([w])=>!FUNC.has(w)&&senses(w).length),nums=p=>segs(p).filter(s=>/^số /.test(s[3])).map(s=>s[0]).join(); // câu chỉ có số, hư từ
 const apart=(x,p)=>(nums(x)&&nums(p)&&nums(x)!==nums(p))||(differs(x,p)&&(bare(p)||differs(p,x)));
+// Chữ trên nút đáp án: bỏ dấu cuối câu, viết hoa chữ đầu như nhau, để không đoán được đáp án chỉ nhờ hình thức
+const face=s=>{s=s.replace(/[\s。.？?！!…]+$/,"");return s.charAt(0).toUpperCase()+s.slice(1)};
 // Đáp án nhiễu: chọn câu giống câu đúng nhất (dùng chung chữ, dài gần bằng) để phải nghe, đọc kỹ
-function near(p,pool,n,sound){const a=hanOf(p.zh),A=new Set(a),out=[],used=new Set([p.zh,p.vi,plainPy(p)]);
+function near(p,pool,n,sound){const a=hanOf(p.zh),A=new Set(a),out=[],keys=x=>[face(x.zh),face(x.vi),plainPy(x)],used=new Set(keys(p));
  pool.filter(x=>x.id!==p.id&&(sound?plainPy(x)!==plainPy(p):apart(x,p))).map(x=>{const b=hanOf(x.zh);let c=0;new Set(b).forEach(q=>{if(A.has(q))c++});return[c/Math.max(A.size,b.length)-.05*Math.abs(b.length-a.length)+Math.random()*.2,x]}).sort((x,y)=>y[0]-x[0])
-  .some(([,x])=>{if([x.zh,x.vi,plainPy(x)].some(k=>used.has(k)))return false;[x.zh,x.vi,plainPy(x)].forEach(k=>used.add(k));out.push(x);return out.length>=n});return out}
+  .some(([,x])=>{const K=keys(x);if(K.some(k=>used.has(k)))return false;K.forEach(k=>used.add(k));out.push(x);return out.length>=n});return out}
 // Câu điền từ: bỏ trống một từ có nghĩa rõ, các từ nhiễu không trùng nghĩa với câu
 function mkCloze(p,pool){const s=segs(p);if(s.length<3)return null;const vi=p.vi.toLowerCase(),c=shuf(s.filter(([w,a,b,v])=>!FUNC.has(w)&&!/^số /.test(v)&&senses(w).length&&s.filter(x=>x[0]===w).length===1))[0];if(!c)return null;
  const mine=new Set(senses(c[0])),seen=new Set(s.map(x=>x[0])),o=[];shuf(pool).some(x=>{segs(x).forEach(([w,a,b,v])=>{if(o.length<3&&w.length===c[0].length&&!seen.has(w)&&!FUNC.has(w)&&!/^số /.test(v)){const q=senses(w);if(q.length&&!q.some(t=>mine.has(t)||vi.includes(t))){seen.add(w);o.push({w,y:(charPy(x)||[]).slice(a,b)})}}});return o.length>=3});
@@ -2605,7 +2607,7 @@ function vQuiz(){
   op=q.opts.map(o=>({h:`<span class="han" lang="zh-CN">${o.w}</span><small>${syHtml(o.y.filter(Boolean))}</small>`,ok:!!o.ok}))}
  else{ask=q.type==="listen"?`<div class="hint">Nghe và chọn câu đúng</div><div class="row"><button class="pri" data-k="say" onclick="say(P('${p.id}').zh)">🔊 Nghe</button><button data-k="slow" onclick="slow(P('${p.id}').zh)">🐢 Chậm</button></div>${an?`<div class="vi">${RB(p.vi)}</div>`:""}`
    :q.type==="vi"?`<div class="hint">Câu nào có nghĩa này?</div><div class="vi ask">${RB(p.vi)}</div>`:`<div class="hint">Câu này nghĩa là gì?</div>${zhBox(p)}${pyBox(p)}`;
-  op=q.opts.map(o=>({h:q.type==="zh"?RB(o.vi):`<span class="han" lang="zh-CN">${esc(o.zh)}</span><small>${PY(o.py)}</small>`,ok:o.id===p.id}))}
+  op=q.opts.map(o=>({h:q.type==="zh"?RB(face(o.vi)):`<span class="han" lang="zh-CN">${esc(face(o.zh))}</span><small>${PY(face(o.py).toLowerCase())}</small>`,ok:o.id===p.id}))}
  return head+`<div class="card">${ask}${an&&q.type!=="listen"?sound(p.id,p.id):""}</div><div class="opts ${q.type==="cloze"?"two":""}">${op.map((o,k)=>`<button class="opt ${an?(o.ok?"good":k===ctx.ans?"wrong":""):""}" data-k="${k+1}" ${an?"disabled":""} onclick="answer(${k},${o.ok})"><kbd>${k+1}</kbd><span class="ol">${o.h}</span></button>`).join("")}</div>`+nxt}
 const tileH=t=>rbs([...t.t].map((c,i)=>[c,t.y[i]]));
 function mark1(p,ok){if(ok)ctx.ok++;else ctx.miss.push(p.id);grade(p.id,ok?2:0)}
@@ -2673,12 +2675,15 @@ PAGE.search.after=q=>{const e=$("#q");e.focus();setTimeout(()=>{buildIdx();find(
 let findT=0;
 function find(){const box=$("#found");if(!box)return;const raw=$("#q").value.trim().toLowerCase();buildIdx();
  if(!raw){box.innerHTML=`<p class="hint">Ví dụ: <button class="chip" onclick="ask('mua')">mua</button> <button class="chip" onclick="ask('xin lỗi')">xin lỗi</button> <button class="chip" onclick="ask('gongzuo')">gongzuo</button> <button class="chip" onclick="ask('多少钱')">${RB("多少钱")}</button></p>`;return}
- const z=hanOf(raw).join(""),fl=flat(raw),py=fl.replace(/[^a-z]/g,""),mark=raw!==fl,word=t=>(" "+t.replace(/[^\p{L}\p{N}]+/gu," ")+" ").includes(" "+(mark?raw:fl)+" ");
+ const z=hanOf(raw).join(""),fl=flat(raw),py=fl.replace(/[^a-z]/g,""),mark=raw!==fl,has=(t,q)=>(" "+t.replace(/[^\p{L}\p{N}]+/gu," ")+" ").includes(" "+q+" "),word=t=>has(t,mark?raw:fl);
+ // Gõ "mua" có thể là đúng chữ "mua", cũng có thể là "mưa" gõ thiếu dấu. "mua" có trong từ điển thì xếp "mua đồ" trước "mưa".
+ const self=!mark&&!z&&IDX.w.some(x=>x[2].split(/[,;(]/).some(t=>t.trim()===raw)),own=(t,n)=>self&&has(t,raw)?n:0;
  // điểm: khớp cả từ cao hơn khớp một phần; có dấu thì phải khớp đúng dấu
- const S1=x=>z?(x[1].includes(z)?3-x[1].length/60:0):Math.max(mark?0:x[2]===py?4:py.length>2&&x[2].includes(py)?1.5-x[2].length/200:0,word(mark?x[3]:x[4])?3-x[3].length/80:(mark?x[3]:x[4]).includes(mark?raw:fl)&&raw.length>2?1-x[3].length/200:0);
- const W1=x=>z?(x[0]===z?9:x[0].includes(z)?3-x[0].length/10:z.includes(x[0])&&x[0].length>1?2:0):Math.max(mark?0:x[1]===py?5:py.length>1&&x[1].startsWith(py)?2-x[1].length/30:0,(mark?x[2]:x[3]).split(/[,;(]/).some(t=>t.trim()===(mark?raw:fl))?6:word(mark?x[2]:x[3])?3-x[2].length/60:0);
- const top=(a,f,n)=>{const r=[];a.forEach(x=>{const s=f(x);if(s>0)r.push([s+(x[4]>0&&x.length===5&&typeof x[4]==="number"?Math.min(.8,x[4]/40):0),x])});r.sort((p,q)=>q[0]-p[0]);return[r.length,r.slice(0,n).map(x=>x[1])]};
- const[wn,ws]=top(IDX.w,W1,12),[sn,ss]=top(IDX.s,S1,30),ls=z||raw.length>2?IDX.l.filter(x=>z?x[1].includes(z):(mark?x[1]:x[2]).includes(mark?raw:fl)).slice(0,6):[];
+ const S1=x=>z?(x[1].includes(z)?3-x[1].length/60:0):Math.max(mark?0:x[2]===py?4:py.length>2&&x[2].includes(py)?1.5-x[2].length/200:0,word(mark?x[3]:x[4])?3-x[3].length/80+own(x[3],2):(mark?x[3]:x[4]).includes(mark?raw:fl)&&raw.length>2?1-x[3].length/200:0);
+ const W1=x=>z?(x[0]===z?9:x[0].includes(z)?3-x[0].length/10:z.includes(x[0])&&x[0].length>1?2:0):Math.max(mark?0:x[1]===py?5:py.length>1&&x[1].startsWith(py)?2-x[1].length/30:0,(mark?x[2]:x[3]).split(/[,;(]/).some(t=>t.trim()===(mark?raw:fl))?6+own(x[2],4):word(mark?x[2]:x[3])?3-x[2].length/60+own(x[2],4):0);
+ const top=(a,f,n,uniq)=>{const r=[];a.forEach(x=>{const s=f(x);if(s>0)r.push([s+(x[4]>0&&x.length===5&&typeof x[4]==="number"?Math.min(.8,x[4]/40):0),x])});r.sort((p,q)=>q[0]-p[0]);let o=r.map(x=>x[1]);if(uniq){const k=new Set();o=o.filter(x=>!k.has(x[1])&&k.add(x[1]))}return[o.length,o.slice(0,n)]};
+ let[wn,ws]=top(IDX.w,W1,12);const[sn,ss]=top(IDX.s,S1,30,true),ls=z||raw.length>2?IDX.l.filter(x=>z?x[1].includes(z):(mark?x[1]:x[2]).includes(mark?raw:fl)).slice(0,6):[];
+ if(self){const more=top(IDX.w.filter(x=>!has(x[2],raw)),W1,4)[1];ws=[...ws.filter(x=>has(x[2],raw)).slice(0,12-more.length),...more]} // chừa 4 chỗ cho người gõ thiếu dấu
  box.innerHTML=(ws.length?`<h4>Từ (${wn})</h4>${ws.map(([w])=>`<div class="ln"><button class="ib" onclick="say('${w}')" aria-label="Nghe">🔊</button><div><button class="lk han" lang="zh-CN" onclick="ask('${w}')" title="Xem câu có từ này">${w}</button> <span class="lp">${syHtml((WPY[w]||pyRun(w).map(x=>x[1])).filter(Boolean))}</span><small>${RB(GL[w])}</small></div></div>`).join("")}`:"")+
   (ls.length?`<h4>Bài học</h4>${ls.map(([i])=>lBtn(i)).join("")}`:"")+
   (ss.length?`<h4>Câu ví dụ (${sn.toLocaleString("vi-VN")}${sn>ss.length?", hiện "+ss.length+" câu sát nhất":""})</h4>${ss.map(([id])=>line(id).replace("</small></div>",`</small> <button class="lk src" onclick="goTo('${id}')">Bài ${num(lessonOf(id))} →</button></div>`)).join("")}`:"")||'<p class="hint">Không thấy. Thử từ ngắn hơn, hoặc gõ không dấu.</p>'}
