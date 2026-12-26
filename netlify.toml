@@ -1,0 +1,5 @@
+# Chỉ dành cho bản xem thử của pull request, không đụng tới trang chính.
+# Trang chính lấy nội dung từ GitHub Pages qua tệp _redirects. Bản xem thử phải bỏ tệp đó đi,
+# nếu không nó mở ra trang chính hiện tại chứ không phải bản của pull request.
+[context.deploy-preview]
+  command = "rm -f _redirects"
