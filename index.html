@@ -58,7 +58,7 @@ button:disabled{opacity:.4;cursor:default}
 .chip{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--mut)}
 kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--card);font:600 12px/1.6 var(--ui);color:var(--fg);text-align:center}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
-.row.left{justify-content:flex-start}.row.tight{margin:0 0 14px}
+.row.left{justify-content:flex-start;margin-bottom:14px}.row.tight{margin:0 0 14px}
 .hint{color:var(--mut);font-size:14.5px}.hint.mid{text-align:center;margin:4px 0 10px}.hint.src{margin-top:10px;font-size:13px}
 .note{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line));border-radius:14px;padding:14px 18px;text-align:left;font-size:15.5px;line-height:1.75;margin:14px 0}
 /* ---------- THANH TRÊN CÙNG ---------- */
@@ -165,14 +165,16 @@ footer{text-align:center;margin-top:28px;padding-top:18px;border-top:1px solid v
 .split{display:grid;grid-template-columns:minmax(0,1fr);gap:0 26px;align-items:start}
 /* Từ trong câu */
 .voc{text-align:left;padding:22px 26px}
-.vr{display:grid;grid-template-columns:auto minmax(70px,auto) 1fr;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.vb{font-size:calc(22px*var(--z));padding:4px 14px;border-radius:10px;min-width:76px}
-.vp{color:var(--acc)}.vv{font-size:15px;line-height:1.5;min-width:0}
+.vr{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+/* đủ chỗ thì pinyin và nghĩa nằm một hàng, từ dài thì nghĩa xuống dưới pinyin */
+.vt{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.vb{font-size:calc(22px*var(--z));padding:4px 14px;border-radius:10px;min-width:76px;flex:0 1 auto;max-width:62%}
+.vp{color:var(--acc);min-width:70px}.vv{flex:1 1 7em;font-size:15px;line-height:1.5;min-width:0}
 .new{font:600 11px/1 var(--ui);color:var(--gt);border:1px solid var(--gold);border-radius:999px;padding:2px 7px;margin-left:8px;white-space:nowrap}
 /* Danh sách câu */
 .miss{text-align:left;margin:18px 0 6px}
 .ln{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0;text-align:left}
-.ln>div{flex:1;min-width:0}.ln .han{font-size:20px}.ln .lp{font-size:15px;margin-left:4px}.ln small{display:block;color:var(--mut);font-size:14.5px;line-height:1.5}
+.ln>div{flex:1;min-width:0}.ln .han{font-size:20px;margin-right:4px}.ln .lp{font-size:15px;display:inline-block}.ln small{display:block;color:var(--mut);font-size:14.5px;line-height:1.5}
 .ln .lk.han{font-size:22px}.star1{border:0;background:none;color:var(--mut)}.star1.on{color:var(--gold)}
 /* Luyện âm, trắc nghiệm, ghép câu */
 .opts{display:grid;gap:10px;margin-bottom:16px}.opts.two{grid-template-columns:1fr 1fr}
@@ -254,7 +256,7 @@ footer{text-align:center;margin-top:28px;padding-top:18px;border-top:1px solid v
 .col{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;outline-offset:-2px!important;cursor:default}
 .col u{width:min(24px,64%);background:var(--ch);border-radius:4px 4px 0 0;text-decoration:none}
 @media (hover:hover){.col:hover u{filter:brightness(1.18)}}
-.cap{position:absolute;left:0;right:0;text-align:center;font:700 13px/1 var(--ui);margin-bottom:5px}
+.cap{position:absolute;left:50%;transform:translateX(-50%);font:700 13px/1 var(--ui);margin-bottom:5px;white-space:nowrap}
 .rf{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mut);pointer-events:none;font-style:normal}.rf b{position:absolute;right:0;bottom:4px;font:600 12px/1 var(--ui);color:var(--mut);background:var(--card);padding:1px 4px}
 .xs{display:flex;margin:7px 0 0 34px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}.xs span{flex:1;width:0;display:flex;justify-content:center;white-space:nowrap}
 .tb{margin-top:8px;font-size:14px}.tb summary{cursor:pointer;color:var(--mut)}
@@ -267,7 +269,7 @@ footer{text-align:center;margin-top:28px;padding-top:18px;border-top:1px solid v
 #toast{position:fixed;z-index:40;left:50%;bottom:calc(28px + var(--safe));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#f4ecdc;border:1px solid var(--gold);border-radius:14px;padding:11px 18px;font-size:15px;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
 #toast button{margin-left:14px;padding:5px 14px;background:#d3b468;color:#211d19;border:0;font-weight:600}
 /* ---------- MÀN HÌNH RỘNG ---------- */
-@media (min-width:1360px) and (max-width:1700px){.voc{padding:20px 18px}.vr{grid-template-columns:auto minmax(56px,auto) 1fr;gap:10px}}
+@media (min-width:1360px) and (max-width:1700px){.voc{padding:20px 18px}.vr{gap:10px}.vp{min-width:56px}}
 @media (min-width:1360px){.split{grid-template-columns:minmax(0,1fr) clamp(320px,24vw,460px)}.split>.voc{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}}
 @media (min-width:1800px){.card{padding:44px 52px}.zh{font-size:calc(58px*var(--z))}.zh.l2{font-size:calc(50px*var(--z))}.zh.l3{font-size:calc(42px*var(--z))}.py{font-size:calc(26px*var(--z))}.vi{font-size:calc(22px*var(--z))}}
 @media (min-width:1041px) and (max-width:1300px){.nb:not(.l) span{display:none}.nb:not(.l){padding:7px 0;width:42px}}
@@ -306,7 +308,7 @@ footer{text-align:center;margin-top:28px;padding-top:18px;border-top:1px solid v
  .fm{font-size:13.5px;margin:2px 0 8px}.fm.auto{display:none}
  #view[data-ph="1"] .card>.row{margin:0}#view[data-ph="1"] .card .star{position:absolute;top:8px;right:8px;padding:6px 12px;font-size:14px}#view[data-ph="1"] .card[data-swipe]{padding-top:14px}#view[data-ph="1"] .card[data-swipe]>.hint:first-child{text-align:left;padding:2px 92px 0 2px;min-height:34px}#view[data-ph="1"] .card[data-swipe]>.zh:first-child{margin-top:32px}
  .step-h{margin-bottom:8px;font-size:13.5px}
- .row{gap:8px;margin:12px 0 2px}.row>button{padding:10px 16px}
+ .row{gap:8px;margin:12px 0 2px}.row>button{padding:10px 16px}#view[data-ph="4"]>.row{margin-bottom:14px}
  .voc{padding:16px 14px}.vr{gap:10px}.vb{min-width:64px;padding:5px 10px}
  .note{padding:10px 14px;font-size:15px;line-height:1.65}
  .bub{max-width:92%;font-size:calc(18px*var(--z))}.dlg{padding:6px 12px}
@@ -1826,7 +1828,7 @@ const NP=[
 {h:"Số có hàng chục bằng không",n:"Đọc thêm 零.",f:0,it:[["一百[零]一","yìbǎi líng yī","Một trăm linh một."],["一百[零]五块","yìbǎi líng wǔ kuài","Một trăm linh năm tệ."],["两百[零]三","liǎng bǎi líng sān","Hai trăm linh ba."],["三百[零]八号房间","sānbǎi líng bā hào fángjiān","Phòng số ba linh tám."],["五百[零]六个人","wǔ bǎi líng liù ge rén","Năm trăm linh sáu người."],["九百[零]九","jiǔ bǎi líng jiǔ","Chín trăm linh chín."]]},
 {h:"二 và 两",n:"Trước lượng từ dùng 两; đếm số và hàng chục dùng 二.",f:1,it:[["[两]个人","liǎng ge rén","Hai người."],["[两]点","liǎng diǎn","Hai giờ."],["[两]杯茶","liǎng bēi chá","Hai cốc trà."],["[二]楼","èr lóu","Tầng hai."],["第[二]天","dì èr tiān","Ngày thứ hai."],["[十二]个月","shí'èr ge yuè","Mười hai tháng."],["二十[二]岁","èrshí èr suì","Hai mươi hai tuổi."],["[二]月[二]号","èr yuè èr hào","Mùng hai tháng hai."]]},
 {h:"Số trong cuộc sống",n:"Giá tiền, số phòng, số điện thoại.",f:0,it:[["这个多少钱？一百九十八","zhège duōshao qián? yìbǎi jiǔshíbā","Cái này bao nhiêu tiền? Một trăm chín mươi tám."],["我住三零二房间","wǒ zhù sān líng èr fángjiān","Tôi ở phòng ba không hai."],["我坐五路公交车","wǒ zuò wǔ lù gōngjiāochē","Tôi đi xe buýt số năm."],["第一次来中国","dì yī cì lái Zhōngguó","Lần đầu tiên đến Trung Quốc."],["打八折，一共两百四十块","dǎ bā zhé, yígòng liǎng bǎi sìshí kuài","Giảm hai mươi phần trăm, tổng cộng hai trăm bốn mươi tệ."],["您的号码是一百一十六","nín de hàomǎ shì yìbǎi yī shíliù","Số thứ tự của ông là một trăm mười sáu."]]}]},
-{n:56,k:"so",t:"Nói ngày, tháng, năm",g:"Thứ tự từ lớn đến nhỏ: năm, tháng, ngày. Năm đọc từng chữ số.",gr:[{h:"năm: đọc từng số + 年",n:"Đọc rời từng chữ số.",f:1,it:[["[二零二六年]","èr líng èr liù nián","Năm hai nghìn không trăm hai mươi sáu."],["[一九九五年]","yī jiǔ jiǔ wǔ nián","Năm một nghìn chín trăm chín mươi lăm."],["今年是[二零二六年]","jīnnián shì èr líng èr liù nián","Năm nay là năm 2026."],["我是[一九九八年]出生的","wǒ shì yī jiǔ jiǔ bā nián chūshēng de","Tôi sinh năm 1998."],["他[二零一零年]来中国的","tā èr líng yi líng nián lái Zhōngguó de","Anh ấy đến Trung Quốc năm 2010."],["[二零零八年]北京办了奥运会","èr líng líng bā nián Běijīng bàn le àoyùnhuì","Năm 2008 Bắc Kinh tổ chức Thế vận hội."],["我们[二零二零年]结婚","wǒmen èr líng èr líng nián jié hūn","Chúng tôi kết hôn năm 2020."]]},
+{n:56,k:"so",t:"Nói ngày, tháng, năm",g:"Thứ tự từ lớn đến nhỏ: năm, tháng, ngày. Năm đọc từng chữ số.",gr:[{h:"năm: đọc từng số + 年",n:"Đọc rời từng chữ số.",f:1,it:[["[二零二六年]","èr líng èr liù nián","Năm hai nghìn không trăm hai mươi sáu."],["[一九九五年]","yī jiǔ jiǔ wǔ nián","Năm một nghìn chín trăm chín mươi lăm."],["今年是[二零二六年]","jīnnián shì èr líng èr liù nián","Năm nay là năm 2026."],["我是[一九九八年]出生的","wǒ shì yī jiǔ jiǔ bā nián chūshēng de","Tôi sinh năm 1998."],["他[二零一零年]来中国的","tā èr líng yī líng nián lái Zhōngguó de","Anh ấy đến Trung Quốc năm 2010."],["[二零零八年]北京办了奥运会","èr líng líng bā nián Běijīng bàn le àoyùnhuì","Năm 2008 Bắc Kinh tổ chức Thế vận hội."],["我们[二零二零年]结婚","wǒmen èr líng èr líng nián jié hūn","Chúng tôi kết hôn năm 2020."]]},
 {h:"今年 / 去年 / 明年 / 前年 / 后年",n:"Các năm gần.",f:1,it:[["[今年]我三十岁","jīnnián wǒ sānshí suì","Năm nay tôi ba mươi tuổi."],["[去年]我去了上海","qùnián wǒ qù le Shànghǎi","Năm ngoái tôi đã đi Thượng Hải."],["[明年]我想学开车","míngnián wǒ xiǎng xué kāi chē","Sang năm tôi muốn học lái xe."],["[前年]他还在上学","qiánnián tā hái zài shàng xué","Năm kia anh ấy vẫn còn đi học."],["[后年]孩子就上小学了","hòunián háizi jiù shàng xiǎoxué le","Năm sau nữa con vào tiểu học rồi."],["[今年]冬天特别冷","jīnnián dōngtiān tèbié lěng","Mùa đông năm nay đặc biệt lạnh."]]},
 {h:"tháng: số + 月",n:"Mười hai tháng.",f:1,it:[["[一月]很冷","yī yuè hěn lěng","Tháng một rất lạnh."],["[二月]有二十八天","èr yuè yǒu èrshíbā tiān","Tháng hai có hai mươi tám ngày."],["[三月]是春天","sān yuè shì chūntiān","Tháng ba là mùa xuân."],["我[五月]放假","wǒ wǔ yuè fàngjià","Tháng năm tôi được nghỉ."],["[六月]、[七月]和[八月]是夏天","liù yuè, qī yuè hé bā yuè shì xiàtiān","Tháng sáu, bảy và tám là mùa hè."],["[九月]开学","jiǔ yuè kāi xué","Tháng chín khai giảng."],["[十月]天气很舒服","shí yuè tiānqì hěn shūfu","Tháng mười thời tiết rất dễ chịu."],["[十二月]会下雪","shí'èr yuè huì xià xuě","Tháng mười hai sẽ có tuyết."]]},
 {h:"上个月 / 这个月 / 下个月",n:"Tháng trước, tháng này, tháng sau.",f:1,it:[["[上个月]我很忙","shàng ge yuè wǒ hěn máng","Tháng trước tôi rất bận."],["[这个月]有三十一天","zhège yuè yǒu sānshí yī tiān","Tháng này có ba mươi mốt ngày."],["[下个月]我去北京","xià ge yuè wǒ qù Běijīng","Tháng sau tôi đi Bắc Kinh."],["我在这儿住了[三个月]","wǒ zài zhèr zhù le sān ge yuè","Tôi đã ở đây ba tháng."],["[下个月]五号开会","xià ge yuè wǔ hào kāi huì","Mùng năm tháng sau họp."]]},
@@ -1863,7 +1865,7 @@ const NP=[
 {h:"Hỏi người lớn tuổi",n:"Lịch sự, kính trọng.",f:0,it:[["您多大年纪了？","nín duō dà niánjì le?","Ông bao nhiêu tuổi rồi ạ?"],["您今年高寿？","nín jīnnián gāoshòu?","Năm nay cụ thọ bao nhiêu ạ?"],["您爷爷多大岁数了？","nín yéye duō dà suìshu le?","Ông nội bạn bao nhiêu tuổi rồi ạ?"],["我七十二了","wǒ qī shí'èr le","Tôi bảy mươi hai rồi."],["奶奶八十五岁了，身体很好","nǎinai bāshí wǔ suì le, shēntǐ hěn hǎo","Bà tám mươi lăm tuổi rồi, sức khỏe rất tốt."],["您一点儿也看不出来！","nín yìdiǎnr yě kàn bù chūlai!","Nhìn ông không đoán ra chút nào!"]]},
 {h:"Năm sinh, cầm tinh",n:"Hỏi năm sinh, con giáp.",f:0,it:[["你是[哪年]出生的？","nǐ shì nǎ nián chūshēng de?","Bạn sinh năm nào?"],["我是[一九九六年]生的","wǒ shì yī jiǔ jiǔ liù nián shēng de","Tôi sinh năm 1996."],["你[属]什么？","nǐ shǔ shénme?","Bạn tuổi con gì?"],["我[属]马","wǒ shǔmǎ","Tôi tuổi Ngọ."],["我[属]龙，今年三十八","wǒ shǔlóng, jīnnián sānshí bā","Tôi tuổi Thìn, năm nay ba mươi tám."],["你是[九零后]吗？","nǐ shì jiǔ líng hòu ma?","Bạn là thế hệ 9X à?"]]},
 {h:"So tuổi",n:"Hơn, kém, bằng tuổi.",f:0,it:[["我们[同岁]","wǒmen tóngsuì","Chúng tôi bằng tuổi."],["他[比]我[小]三岁","tā bǐ wǒ xiǎo sān suì","Anh ấy kém tôi ba tuổi."],["我姐姐[比]我[大]五岁","wǒ jiějie bǐ wǒ dà wǔ suì","Chị tôi hơn tôi năm tuổi."],["谁[大]？","shéi dà?","Ai lớn tuổi hơn?"],["我最[小]","wǒ zuì xiǎo","Tôi nhỏ tuổi nhất."],["你们俩差[几岁]？","nǐmen liǎ chà jǐ suì?","Hai bạn hơn kém nhau mấy tuổi?"],["我跟他[一样大]","wǒ gēn tā yíyàng dà","Tôi bằng tuổi anh ấy."]]},
-{h:"Đoán tuổi",n:"Khoảng, chắc, chưa đến.",f:0,it:[["他大概四十岁","tā dàgài sìshí suì","Anh ấy khoảng bốn mươi tuổi."],["他看起来不到三十","tā kàn qǐlai bu dào sānshí","Trông anh ấy chưa đến ba mươi."],["你猜我多大？","nǐ cāi wǒ duō dà?","Bạn đoán tôi bao nhiêu tuổi?"],["她三十多岁","tā sānshí duō suì","Cô ấy hơn ba mươi tuổi."],["他快五十了","tā kuài wǔshí le","Anh ấy sắp năm mươi rồi."],["你最多二十五","nǐ zuì duō èrshíwǔ","Bạn nhiều nhất là hai mươi lăm."]]},
+{h:"Đoán tuổi",n:"Khoảng, chắc, chưa đến.",f:0,it:[["他大概四十岁","tā dàgài sìshí suì","Anh ấy khoảng bốn mươi tuổi."],["他看起来不到三十","tā kàn qǐlai bú dào sānshí","Trông anh ấy chưa đến ba mươi."],["你猜我多大？","nǐ cāi wǒ duō dà?","Bạn đoán tôi bao nhiêu tuổi?"],["她三十多岁","tā sānshí duō suì","Cô ấy hơn ba mươi tuổi."],["他快五十了","tā kuài wǔshí le","Anh ấy sắp năm mươi rồi."],["你最多二十五","nǐ zuì duō èrshíwǔ","Bạn nhiều nhất là hai mươi lăm."]]},
 {h:"Nói về mốc tuổi",n:"Khi mấy tuổi thì làm gì.",f:0,it:[["我六[岁]开始上学","wǒ liù suì kāishǐ shàng xué","Tôi bắt đầu đi học lúc sáu tuổi."],["他二十八[岁]结的婚","tā èrshíbā suì jié de hūn","Anh ấy kết hôn năm hai mươi tám tuổi."],["我十八[岁]离开了家","wǒ shí bā suì líkāi le jiā","Tôi rời nhà năm mười tám tuổi."],["你几[岁]学会游泳的？","nǐ jǐ suì xué huì yóu yǒng de?","Bạn biết bơi năm mấy tuổi?"],["六十[岁]就可以退休了","liùshí suì jiù kěyǐ tuìxiū le","Sáu mươi tuổi là có thể nghỉ hưu rồi."]]},
 {h:"Lịch sự và từ chối",n:"Khi không muốn nói tuổi.",f:0,it:[["不好意思，我可以问您的年龄吗？","bù hǎoyìsi, wǒ kěyǐ wèn nín de niánlíng ma?","Xin lỗi, tôi hỏi tuổi ông được không ạ?"],["这是秘密","zhè shì mìmì","Đây là bí mật."],["女生的年龄不能随便问","nǚshēng de niánlíng bù néng suíbiàn wèn","Không nên tùy tiện hỏi tuổi con gái."],["年龄只是一个数字","niánlíng zhǐshì yí ge shùzì","Tuổi tác chỉ là một con số."],["你比我想的年轻多了","nǐ bǐ wǒ xiǎng de niánqīng duō le","Bạn trẻ hơn tôi tưởng nhiều."],["我还年轻呢！","wǒ hái niánqīng ne!","Tôi vẫn còn trẻ mà!"],["祝你十八岁生日快乐！","zhù nǐ shí bā suì shēngrì kuàilè!","Chúc mừng sinh nhật tuổi mười tám của bạn!"]]}]},
 {n:61,k:"ng",t:"Hỏi đáp về nghề nghiệp",g:"Hỏi ai làm nghề gì, làm ở đâu và nói về công việc của mình.",gr:[{h:"Hỏi nghề",n:"Các cách hỏi thông dụng.",f:0,it:[["你做什么工作？","nǐ zuò shénme gōngzuò?","Bạn làm nghề gì?"],["你是做什么的？","nǐ shì zuò shénme de?","Bạn làm gì?"],["您在哪儿工作？","nín zài nǎr gōngzuò?","Ông làm việc ở đâu ạ?"],["你在哪个公司上班？","nǐ zài nǎge gōngsī shàng bān?","Bạn làm ở công ty nào?"],["你爸爸是做什么工作的？","nǐ bàba shì zuò shénme gōngzuò de?","Bố bạn làm nghề gì?"],["你的职业是什么？","nǐ de zhíyè shì shénme?","Nghề nghiệp của bạn là gì?"],["你女朋友也工作了吗？","nǐ nǚpéngyou yě gōngzuò le ma?","Bạn gái bạn cũng đi làm rồi à?"],["你在哪个部门？","nǐ zài nǎge bùmén?","Bạn ở phòng ban nào?"]]},
@@ -2128,16 +2130,18 @@ function cnNum(s){const c=[...s];
  let all=0,sec=0,d=0;c.forEach(x=>{if(x in CN)d=CN[x];else if(x==="万"){all+=(sec+d)*10000;sec=0;d=0}else{sec+=(d||(x==="十"&&!sec?1:d))*CU[x];d=0}});
  const n=all+sec+d;return n>=10000?n.toLocaleString("vi-VN"):String(n)}
 const NUM=new Set([...Object.keys(CN),...Object.keys(CU)]),isNum=c=>NUM.has(c);
+// Vị trí có dấu câu chen giữa hai chữ: từ và số không vắt qua đó (十一、十二 là hai số, không phải một)
+function cuts(zh){const b=new Set();let k=0,g=0;for(const c of zh)if(/[一-鿿]/.test(c)){if(g&&k)b.add(k);g=0;k++}else g=1;return b}
 // Cắt câu thành từ: [[từ, vị trí đầu, vị trí cuối, nghĩa]]. Thứ tự ưu tiên: ws khai sẵn trong bài, CUT, số, từ dài nhất hợp với pinyin.
-function segs(p){if(p.sgm)return p.sgm;const z=hanOf(p.zh).join(""),N=z.length,t=pyTok(p),out=[];let fix=p.ws?p.ws.split("|"):[],i=0;
+function segs(p){if(p.sgm)return p.sgm;const z=hanOf(p.zh).join(""),N=z.length,t=pyTok(p),out=[],B=cuts(p.zh);let fix=p.ws?p.ws.split("|"):[],i=0;
  const push=(n,vi)=>{const w=z.slice(i,i+n);out.push([w,i,i+n,vi||GL[w]]);i+=n};
  while(i<N){
   if(!fix.length)for(const c of CUT)if(c[0][0]===z[i]&&z.startsWith(c[0],i)){fix=c[1].slice();break}
   if(fix.length){const w=fix.shift();if(w&&z.startsWith(w,i)){push(w.length);continue}fix=[]}
   let m=0,any=0,r=0;
-  for(let n=Math.min(GX[z[i]]||0,N-i);n>=1&&!m;n--){const w=z.slice(i,i+n),e=i+n;if(GL[w]===undefined||(t&&n>1&&t[i]!==t[e-1]&&JOIN.has(w)))continue;
+  for(let n=Math.min(GX[z[i]]||0,N-i);n>=1&&!m;n--){const w=z.slice(i,i+n),e=i+n;let k=i+1;while(k<e&&!B.has(k))k++;if(k<e||GL[w]===undefined||(t&&n>1&&t[i]!==t[e-1]&&JOIN.has(w)))continue;
    any=any||n;if(!t||e===N||t[e]!==t[e-1]||t[e-1]===t[i])m=n}
-  m=m||any;while(i+r<N&&isNum(z[i+r]))r++;
+  m=m||any;while(i+r<N&&isNum(z[i+r])&&!(r&&B.has(i+r)))r++;
   if(r>1&&r>m)push(r,"số "+cnNum(z.slice(i,i+r)));else if(m)push(m);else i++}
  return p.sgm=out}
 // Các từ trong câu kèm pinyin và nghĩa; mỗi từ chỉ liệt kê một lần.
@@ -2227,10 +2231,11 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5); // số ngày từ a đến b
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const DEF={theme:"",zoom:1,focus:false,cover:false,voice:"",mixv:false,rate:0.9,slow:0.55,pitch:1,vol:1,auto:true,pack:true,showPy:true,pyTop:false,color:true,gram:true,font:"Be Vietnam Pro",hfont:"",
- name:"Felix",goal:60,perLesson:10,perDay:60,rev:"vi",hfRep:2,hfGap:1.5,hfVi:false};
+ name:"",goal:60,perLesson:10,perDay:60,rev:"vi",hfRep:2,hfGap:1.5,hfVi:false};
 const KEY="hztr";
 let S;
 function readState(raw){let s=null;try{s=JSON.parse(raw)}catch(e){}
+ const old=!!s&&typeof s==="object"&&!Array.isArray(s)&&s.v!==2&&!Object(s.cfg).name;
  s=Object.assign({lesson:ORDER[0],streak:0,lastDone:null},s&&typeof s==="object"?s:{});
  for(const k of ["srs","log","days","seen","done","star","cfg"])if(!s[k]||typeof s[k]!=="object")s[k]={};
  s.cfg=Object.assign({},DEF,s.cfg);
@@ -2239,6 +2244,7 @@ function readState(raw){let s=null;try{s=JSON.parse(raw)}catch(e){}
  for(const k of ["streak","best"])s[k]=+s[k]||0;if(typeof s.bk!=="string")delete s.bk;
  if(!ORDER.includes(s.lesson))s.lesson=ORDER[0]; // bài không còn trong lộ trình thì về bài đầu
  if(!ROAD.includes(s.road))s.road=isNP(s.lesson)?ROAD[0]:s.lesson;
+ if(old)s.cfg.name="Felix"; // bản cũ chào cố định tên này: máy đã dùng thì giữ, người mới thì chào không tên
  return s.v===2?s:upgrade(s)}
 // Bản cũ không ghi riêng "đã xem mấy câu" và "đã xong bài", chỉ có thẻ ôn: suy ra từ đó.
 function upgrade(s){const ids={};for(const id in s.srs){const [a,b]=id.split("-").map(Number);if(LESSONS[a]&&LESSONS[a].p[b])(ids[a]=ids[a]||new Set()).add(b)}
@@ -2424,8 +2430,9 @@ function ZH(p){const cp=charPy(p),top=S.cfg.pyTop&&S.cfg.showPy;let k=0;
   if(h||!o.length)o.push(s);else o[o.length-1]=`<span class="nw">${o[o.length-1]}${s}</span>`;return o},[]).join("")}
 function FM(p){if(S.cfg.gram===false)return"";if(p.fm)return`<div class="fm">Mẫu câu: <b class="sK">${RB(p.fm)}</b></div>`;if(!p.sg)return"";
  const cp=charPy(p);let k=0;
- return`<div class="fm auto">Công thức: ${sgOf(p).map(([t,r])=>{const l=r.slice(2),w=[...hanS(t)].map(c=>[c,cp&&cp[k++]]);if(!w.length||!l)return"";
-  return`<b class="s${CLS[r[0]]||"X"}">${HZ.test(l)?RB(fmw(t,l))||rbs(w):l}</b>`}).filter(Boolean).join(" + ")}</div>`}
+ const f=sgOf(p).map(([t,r])=>{const l=r.slice(2),w=[...hanS(t)].map(c=>[c,cp&&cp[k++]]);if(!w.length||!l)return"";
+  return`<b class="s${CLS[r[0]]||"X"}">${HZ.test(l)?RB(fmw(t,l))||rbs(w):l}</b>`}).filter(Boolean);
+ return f.length>1?`<div class="fm auto">Công thức: ${f.join(" + ")}</div>`:""} // bài ngữ pháp chỉ tô từ khóa, không có công thức
 const zhLen=p=>{const n=hanOf(p.zh).length;return n>16?" l3":n>9?" l2":""}; // câu dài thì chữ nhỏ lại cho vừa màn hình
 const zhBox=(p,x)=>`<div class="zh${zhLen(p)}" lang="zh-CN" data-p="${x||p.id}">${ZH(p)}</div>`;
 const pyBox=p=>S.cfg.showPy&&!S.cfg.pyTop?`<div class="py">${PY(p.py)}</div>`:"";
@@ -2435,10 +2442,10 @@ function star(id){if(S.star[id])delete S.star[id];else{S.star[id]=Date.now();add
  document.querySelectorAll(`[data-star="${id}"]`).forEach(b=>b.outerHTML=starBtn(id))}
 // Từ xuất hiện lần đầu ở câu nào (theo thứ tự lộ trình, rồi tới ngữ pháp): để ghi nhãn "mới"
 let FIRST=null;function firstAt(w){if(!FIRST){FIRST={};[...ROAD,...ORDER.filter(isNP)].forEach(i=>LESSONS[i].p.forEach(p=>segs(p).forEach(([x])=>{if(!(x in FIRST))FIRST[x]=p.id})))}return FIRST[w]}
-const syHtml=sy=>PY(sy.join("'")).replace(/'/g,"");
+const syHtml=sy=>PY(sy.join("'")).replace(/'/g,"<wbr>"); // từ dài thì chỉ xuống dòng giữa hai âm
 // Ô "Từ trong câu": mọi từ, cụm từ của ví dụ đang hiện, bấm vào chữ để nghe.
 function VOC(p){const ws=words(p);if(!ws.length)return"";
- return`<div class="card voc"><h3>📒 Từ trong câu (${ws.length})</h3>${ws.map(x=>`<div class="vr"><button class="vb han" lang="zh-CN" title="Nghe" onclick="say('${x.w}')">${x.w}</button><span class="vp">${syHtml(x.sy)}</span><span class="vv">${RB(x.vi)}${firstAt(x.w)===p.id&&!/^số /.test(x.vi)?'<i class="new">mới</i>':""}</span></div>`).join("")}</div>`}
+ return`<div class="card voc"><h3>📒 Từ trong câu (${ws.length})</h3>${ws.map(x=>`<div class="vr"><button class="vb han" lang="zh-CN" title="Nghe" onclick="say('${x.w}')">${x.w}</button><div class="vt"><span class="vp">${syHtml(x.sy)}</span><span class="vv">${RB(x.vi)}${firstAt(x.w)===p.id&&!/^số /.test(x.vi)?'<i class="new">mới</i>':""}</span></div></div>`).join("")}</div>`}
 // Bấm vào một chữ trong câu: hiện nghĩa của từ chứa chữ đó và đọc lên
 function wordTip(el){const box=el.closest("[data-p]"),p=ref(box.dataset.p),i=+el.dataset.i,cp=charPy(p),g=segs(p).find(([w,a,b])=>i>=a&&i<b);if(!g)return;const[w,a,b,vi]=g;
  box.querySelectorAll(".c.hit").forEach(x=>x.classList.remove("hit"));box.querySelectorAll(".c").forEach(x=>{const k=+x.dataset.i;if(k>=a&&k<b)x.classList.add("hit")});
@@ -2488,7 +2495,7 @@ function vReview(){
  const id=ctx.q[ctx.i],p=P(id),l=lessonOf(id);if(ctx.ask&&!ctx.mode)ctx.mode=S.cfg.rev==="mix"?["vi","listen","zh"][Math.floor(Math.random()*3)]:S.cfg.rev;
  const m=ctx.mode||"vi",total=ctx.ask&&!ctx.label?left:0;
  if(ctx.ask){ctx.ask=false;if(m==="listen")autoSay(p.zh)}
- return stepHead(ctx.label?"Ôn: "+ctx.label:"Ôn thẻ",ctx.i,ctx.q.length)+(ctx.i===0&&left>ctx.q.length&&!ctx.label?`<p class="hint mid">Có ${left} thẻ đến hạn. Lượt này ôn ${ctx.q.length} thẻ cần nhất trước.</p>`:"")+
+ return stepHead(ctx.label?"Ôn: "+ctx.label:"Ôn thẻ",ctx.i,ctx.q.length)+(ctx.i===0&&left>ctx.q.length&&!ctx.label?`<p class="hint mid">${left} thẻ đến hạn, lượt này ôn ${ctx.q.length} thẻ cần nhất.</p>`:"")+
  `<div class="card" ${ctx.show?"":`onclick="if(!event.target.closest('button,select'))reveal()"`}><div class="hint">${m==="vi"?"Nói to câu tiếng Trung, rồi xem đáp án":m==="listen"?"Nghe rồi nói nghĩa, sau đó xem đáp án":"Đọc to và nói nghĩa, rồi xem đáp án"}</div>
  ${ctx.show?`${zhBox(p)}${FM(p)}${pyBox(p)}<div class="vi">${RB(p.vi)}</div>${sound(id,id)}<div class="hint src">Bài ${num(l)} · ${RB(LESSONS[l].t)}</div>`
  :m==="vi"?`<div class="vi ask">${RB(p.vi)}</div>`:m==="listen"?`<div class="row"><button data-k="say" onclick="say(P('${id}').zh)">🔊 Nghe</button><button data-k="slow" onclick="slow(P('${id}').zh)">🐢 Chậm</button></div>`:`<div class="zh" lang="zh-CN">${esc(p.zh)}</div>`}</div>
@@ -2765,7 +2772,7 @@ PAGE.stats=()=>{const t=today(),hrs=Object.values(S.log).reduce((a,b)=>a+b,0)/36
  const back=Array.from({length:14},(_,i)=>{const d=addDays(i-13),m=Math.round((S.log[d]||0)/60);return[dm(d),m,m+" phút",i===13?"Hôm nay":dl(d)]});
  const next=Array.from({length:14},(_,i)=>{const d=addDays(i),n=cs.filter(c=>i?c.due===d:c.due<=t).length;return[i?dm(d):"Nay",n,n+" thẻ",i?dl(d):"Hôm nay"]});
  const bx=[["Mới hoặc vừa quên",0,0],["Đang nhớ dần (2-4 ngày)",1,2],["Nhớ khá (8-16 ngày)",3,4],["Nhớ lâu (từ 32 ngày)",5,99]].map(([l,a,b])=>[l,cs.filter(c=>c.box>=a&&c.box<=b).length]),wk=weakIds();
- return`<h3>📊 Tiến độ</h3><div class="kpis big6">${[["🔥 "+streak(),`ngày liên tiếp${(S.best||0)>streak()?" · dài nhất "+S.best:""}`],[hrs<10?hrs.toFixed(1).replace(".0","").replace(".",","):Math.round(hrs).toLocaleString("vi-VN"),"giờ học thật"],[rd+"/"+ROAD.length,"bài lộ trình"+(nd?` · ${nd} bài ngữ pháp`:"")],[learnedCount().toLocaleString("vi-VN"),"câu đã học"],[wordsMet().toLocaleString("vi-VN"),"từ đã gặp"],[cs.length.toLocaleString("vi-VN"),"câu trong lịch ôn"]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>
+ return`<h3>📊 Tiến độ</h3><div class="kpis big6">${[["🔥 "+streak(),`ngày liên tiếp${(S.best||0)>streak()?` · <span class="cum">dài nhất ${S.best}</span>`:""}`],[hrs<10?hrs.toFixed(1).replace(".0","").replace(".",","):Math.round(hrs).toLocaleString("vi-VN"),"giờ học thật"],[rd+"/"+ROAD.length,"bài lộ trình"+(nd?` · ${nd} bài ngữ pháp`:"")],[learnedCount().toLocaleString("vi-VN"),"câu đã học"],[wordsMet().toLocaleString("vi-VN"),"từ đã gặp"],[cs.length.toLocaleString("vi-VN"),"câu trong lịch ôn"]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>
  ${bars(back,{title:"Số phút học 14 ngày qua",unit:"Phút",min:20,ref:S.cfg.goal,refT:"Mục tiêu",every:3})}
  ${bars(next,{title:"Số thẻ đến hạn ôn trong 14 ngày tới",unit:"Thẻ",min:8,every:3})}
  <h4>Các câu trong lịch ôn đang nhớ tới đâu</h4>${bx.map(([l,n])=>meter(l,n,Math.max(1,...bx.map(x=>x[1])))).join("")}
@@ -2824,7 +2831,7 @@ PAGE.set=()=>{loadV();const zh=zhVoices(),best=zh.length?zh[0]:null;
  ${sel("perLesson","Số câu mỗi bài đưa vào lịch ôn",[[5,"5 câu (nhẹ)"],[10,"10 câu (mặc định)"],[15,"15 câu"],[0,"Tất cả (thẻ sẽ dồn rất nhiều)"]])}
  ${sel("perDay","Số thẻ ôn nhiều nhất mỗi lượt",[[20,"20 thẻ"],[40,"40 thẻ"],[60,"60 thẻ (mặc định)"],[100,"100 thẻ"]])}
  <h4>Hiển thị</h4>
- <label>Tên trong lời chào<input type="text" maxlength="20" value="${esc(S.cfg.name)}" oninput="cfgSet('name',this.value.trim());hello()"></label>
+ <label>Tên trong lời chào<input type="text" maxlength="20" placeholder="Tên của bạn" value="${esc(S.cfg.name)}" oninput="cfgSet('name',this.value.trim());hello()"></label>
  ${sel("font","Font giao diện (đủ dấu tiếng Việt)",[["","Font hệ thống"],...FONTS.map(([f,d])=>[f,f+" · "+d])],"applyFont()")}
  ${sel("hfont","Font chữ Hán",HFONTS.map(x=>[x[0],x[1]]),"applyFont()")}
  <p class="hint">Xem thử: Xin chào, tôi đang học tiếng Trung. <span class="han sample" lang="zh-CN">${RB("你好，我在学中文。")}</span></p>
